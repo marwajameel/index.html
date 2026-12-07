@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Payment Portal (ETH / BNB / USDT / USDC)</title>
+  <!-- MetaMask SDK CDN -->
+  <script src="https://c0f4f41c-2f55-4863-921b-sdk-docs.github.io/cdn/metamask-sdk.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a192f 0%, #112240 60%, #1d3557 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .badge {
+      display: inline-block;
+      background: #e63946;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.sub { margin: 0 0 18px; font-size: 13px; color: #cbd5e1; }
+    .box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .addr {
+      font-family: monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+      margin-top: 4px;
+    }
+    label { display: block; font-size: 13px; margin-bottom: 6px; color: #e2e8f0; }
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-connect { background: #f6851b; color: #fff; margin-bottom: 12px; }
+    .btn-connect:hover { background: #e2761b; }
+    .btn-pay { background: #e63946; color: #fff; }
+    .btn-pay:hover { background: #d62828; }
+    .btn-pay:disabled { background: #475569; cursor: not-allowed; }
+    .status {
+      margin-top: 14px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: rgba(0,0,0,0.4);
+      word-break: break-all;
+      display: none;
+    }
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">Multi-Token Web3 Gateway</span>
+    <h1>کرپٹو پیمنٹ پورٹل</h1>
+    <p class="sub">ETH، BNB، USDT یا USDC کے ذریعے براہِ راست ادائیگی کریں</p>
+
+    <div class="box">
+      <div><strong>وصول کنندہ ایڈریس (Receiving Wallet):</strong></div>
+      <div class="addr">0xcBcA630521176E76D8a5F55F78703B92336A1411</div>
+    </div>
+
+    <button class="btn-connect" id="connectBtn" onclick="connectWallet()">
+      🦊 MetaMask والٹ کنیکٹ کریں
+    </button>
+
+    <div class="box" id="walletInfo" style="display:none;">
+      <div><strong>کنیکٹڈ والٹ:</strong></div>
+      <div class="addr" id="userAddress"></div>
+    </div>
+
+    <label for="networkSelect">1. نیٹ ورک منتخب کریں (Network):</label>
+    <select id="networkSelect" onchange="onNetworkChange()">
+      <option value="0x2105">Base Mainnet (کم گیس فیس)</option>
+      <option value="0x38">BNB Smart Chain (BSC)</option>
+      <option value="0x1">Ethereum Mainnet</option>
+    </select>
+
+    <label for="tokenSelect">2. کرنسی / ٹوکن منتخب کریں (Currency):</label>
+    <select id="tokenSelect">
+      <option value="NATIVE">Native Coin (ETH / BNB)</option>
+      <option value="USDC">USDC (USD Coin)</option>
+      <option value="USDT">USDT (Tether USD)</option>
+    </select>
+
+    <label for="amountInput">3. رقم درج کریں (Amount):</label>
+    <input type="number" id="amountInput" step="any" min="0.0001" placeholder="مثلاً 10 (USDT/USDC) یا 0.01 (ETH)" />
+
+    <button class="btn-pay" id="payBtn" onclick="sendPayment()" disabled>
+      ابھی ادائیگی بھیجیں (Send Payment)
+    </button>
+
+    <div class="status" id="statusBox"></div>
+
+    <div class="footer">
+      Powered by MetaMask SDK • jamilahmed.base.eth
+    </div>
+  </div>
+
+  <script>
+    // 1. یہاں اپنے MetaMask Developer Portal کی مکمل Client ID لگائیں
+    const METAMASK_CLIENT_ID = "YOUR_FULL_CLIENT_ID";
+    const RECEIVER_ADDRESS = "0xcBcA630521176E76D8a5F55F78703B92336A1411";
+
+    // آفیشل ٹوکن کانٹریکٹس اور Decimals
+    const TOKENS = {
+      "0x2105": { // Base Mainnet
+        USDC: { address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
+        USDT: { address: "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", decimals: 6 }
+      },
+      "0x38": { // BNB Smart Chain
+        USDC: { address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", decimals: 18 },
+        USDT: { address: "0x55d398326f99059fF775485246999027B3197955", decimals: 18 }
+      },
+      "0x1": { // Ethereum Mainnet
+        USDC: { address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6 },
+        USDT: { address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 }
+      }
+    };
+
+    let provider = null;
+    let userAccount = null;
+
+    const MMSDK = new MetaMaskSDK.MetaMaskSDK({
+      dappMetadata: {
+        name: "Jamil Crypto Payment Portal",
+        url: window.location.origin,
+      },
+      infuraAPIKey: METAMASK_CLIENT_ID,
+    });
+
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.style.color = isError ? "#fca5a5" : "#86efac";
+      box.innerHTML = msg;
+    }
+
+    async function connectWallet() {
+      try {
+        provider = window.ethereum || MMSDK.getProvider();
+        if (!provider) {
+          showStatus("❌ MetaMask نہیں ملا۔ براہ کرم MetaMask ایپ یا ایکسٹینشن انسٹال کریں۔", true);
+          return;
+        }
+        const accounts = await provider.request({ method: "eth_requestAccounts" });
+        userAccount = accounts[0];
+        document.getElementById("userAddress").innerText = userAccount;
+        document.getElementById("walletInfo").style.display = "block";
+        document.getElementById("connectBtn").innerText = "✅ والٹ کنیکٹ ہو گیا";
+        document.getElementById("payBtn").disabled = false;
+        showStatus("✅ والٹ کامیابی سے کنیکٹ ہو گیا ہے۔");
+      } catch (err) {
+        showStatus("❌ کنیکٹ کرنے میں مسئلہ: " + err.message, true);
+      }
+    }
+
+    async function onNetworkChange() {
+      if (!provider) return;
+      const chainId = document.getElementById("networkSelect").value;
+      try {
+        await provider.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId }],
+        });
+        showStatus("✅ نیٹ ورک تبدیل ہو گیا ہے۔");
+      } catch (err) {
+        showStatus("⚠️ براہ کرم MetaMask میں یہ نیٹ ورک خود منتخب کریں: " + err.message, true);
+      }
+    }
+
+    // اعشاریہ (Decimal) رقم کو درست BigInt یونٹس میں بدلنے کا فنکشن
+    function toBaseUnits(amountStr, decimals) {
+      const parts = amountStr.trim().split(".");
+      const whole = parts[0] || "0";
+      const frac = (parts[1] || "").padEnd(decimals, "0").slice(0, decimals);
+      return BigInt(whole) * (10n ** BigInt(decimals)) + BigInt(frac);
+    }
+
+    // ERC-20 transfer(address,uint256) کال ڈیٹا تیار کرنا
+    function encodeERC20Transfer(toAddress, amountUnits) {
+      const methodId = "0xa9059cbb"; // transfer(address,uint256)
+      const cleanAddr = toAddress.toLowerCase().replace("0x", "").padStart(64, "0");
+      const hexAmount = amountUnits.toString(16).padStart(64, "0");
+      return methodId + cleanAddr + hexAmount;
+    }
+
+    async function sendPayment() {
+      if (!provider || !userAccount) {
+        showStatus("❌ پہلے MetaMask والٹ کنیکٹ کریں۔", true);
+        return;
+      }
+
+      const chainId = document.getElementById("networkSelect").value;
+      const tokenType = document.getElementById("tokenSelect").value;
+      const amountStr = document.getElementById("amountInput").value;
+      const amountNum = parseFloat(amountStr);
+
+      if (!amountStr || isNaN(amountNum) || amountNum <= 0) {
+        showStatus("❌ درست رقم درج کریں۔", true);
+        return;
+      }
+
+      try {
+        await onNetworkChange();
+        showStatus("⏳ MetaMask میں ٹرانزیکشن کی منظوری (Confirm) دیں...");
+
+        let txParams;
+
+        if (tokenType === "NATIVE") {
+          const weiUnits = toBaseUnits(amountStr, 18);
+          txParams = {
+            from: userAccount,
+            to: RECEIVER_ADDRESS,
+            value: "0x" + weiUnits.toString(16),
+          };
+        } else {
+          const tokenInfo = TOKENS[chainId][tokenType];
+          const tokenUnits = toBaseUnits(amountStr, tokenInfo.decimals);
+          const data = encodeERC20Transfer(RECEIVER_ADDRESS, tokenUnits);
+
+          txParams = {
+            from: userAccount,
+            to: tokenInfo.address,
+            value: "0x0",
+            data: data,
+          };
+        }
+
+        const txHash = await provider.request({
+          method: "eth_sendTransaction",
+          params: [txParams],
+        });
+
+        showStatus(`🎉 ${tokenType} ادائیگی بھیج دی گئی!<br><strong>Tx Hash:</strong> <span style="direction:ltr;display:inline-block;">${txHash}</span>`);
+      } catch (err) {
+        showStatus("❌ ٹرانزیکشن ناکام یا منسوخ ہو گئی: " + err.message, true);
+      }
+    }
+  </script>
+</body>
+</html>
