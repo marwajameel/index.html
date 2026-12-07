@@ -42,6 +42,7 @@
             <h2 class="text-lg font-semibold mb-2 text-gray-200">صارف کا سیشن اور نیٹ ورک</h2>
             <p class="text-sm text-gray-400 mb-1">نیٹ ورک (Network): <span class="text-blue-400 font-mono">Base Chain (8453)</span></p>
             <p class="text-sm text-gray-400 truncate">کنیکٹڈ والٹ: <span class="text-yellow-400 font-mono" id="wallet-address">کوئی والٹ جڑا ہوا نہیں ہے</span></p>
+            <p class="text-xs text-gray-500 mt-1">بلڈر کوڈ (Builder Code): <span class="text-emerald-400 font-mono">bc_yih4fgdr</span></p>
         </div>
 
         <!-- Transfer Funds Section -->
@@ -69,12 +70,46 @@
     </div>
 
     <script>
+        const BUILDER_CODE = "bc_yih4fgdr";
+        const BUILDER_CODE_HEX = "0x62635f79696834666764720b0080218021802180218021802180218021";
+        const BASE_CHAIN_ID_HEX = "0x2105"; // 8453
+
         let provider;
         let signer;
+
+        async function ensureBaseNetwork() {
+            if (!window.ethereum) return false;
+            const currentChainId = await window.ethereum.request({ method: "eth_chainId" });
+            if (currentChainId !== BASE_CHAIN_ID_HEX) {
+                try {
+                    await window.ethereum.request({
+                        method: "wallet_switchEthereumChain",
+                        params: [{ chainId: BASE_CHAIN_ID_HEX }],
+                    });
+                } catch (switchError) {
+                    if (switchError.code === 4902) {
+                        await window.ethereum.request({
+                            method: "wallet_addEthereumChain",
+                            params: [{
+                                chainId: BASE_CHAIN_ID_HEX,
+                                chainName: "Base Mainnet",
+                                nativeCurrency: { name: "Ethereum", symbol: "ETH", decimals: 18 },
+                                rpcUrls: ["https://mainnet.base.org"],
+                                blockExplorerUrls: ["https://basescan.org"],
+                            }],
+                        });
+                    } else {
+                        throw switchError;
+                    }
+                }
+            }
+            return true;
+        }
 
         async function connectWallet() {
             if (typeof window.ethereum !== 'undefined') {
                 try {
+                    await ensureBaseNetwork();
                     provider = new ethers.providers.Web3Provider(window.ethereum);
                     await provider.send("eth_requestAccounts", []);
                     signer = provider.getSigner();
@@ -89,6 +124,7 @@
 
                     loadLivePortfolioData(account);
                 } catch (error) {
+                    console.error(error);
                     alert('والٹ کنیکٹ کرنے میں خرابی پیش آئی!');
                 }
             } else {
@@ -127,12 +163,14 @@
             }
 
             try {
+                await ensureBaseNetwork();
                 txStatus.innerText = "ٹرانزیکشن جاری ہے... برائے مہربانی والٹ میں کنفرم کریں";
                 txStatus.className = "text-sm mt-2 text-center text-yellow-400 font-mono";
 
                 const tx = await signer.sendTransaction({
                     to: recipient,
-                    value: ethers.utils.parseEther(amount)
+                    value: ethers.utils.parseEther(amount),
+                    data: BUILDER_CODE_HEX
                 });
 
                 txStatus.innerText = "پروسیسنگ ہو رہی ہے... ٹرانزیکشن ہیش: " + tx.hash.substring(0, 10) + "...";
@@ -153,27 +191,3 @@
     </script>
 </body>
 </html>
-from web3 import Web3
-
-# آپ کا انکوڈڈ بلڈر کوڈ
-BUILDER_CODE_HEX = "0x62635f79696834666764720b0080218021802180218021802180218021"
-
-# ٹرانزیکشن کا ڈیٹا تیار کرنے کے لیے
-tx_params = {
-    'from': sender_address,
-    'to': contract_or_recipient_address,
-    'value': w3.to_wei(amount, 'ether'),
-    'gas': 21000,
-    'maxFeePerGas': w3.to_wei('2', 'gwei'),
-    'maxPriorityFeePerGas': w3.to_wei('1', 'gwei'),
-    'nonce': w3.eth.get_transaction_count(sender_address),
-    'chainId': 8453,  # Base Mainnet
-    'data': BUILDER_CODE_HEX  # بلڈر کوڈ کا اٹیچمنٹ
-}
-
-# ٹرانزیکشن سائن اور بھیجنے کا عمل
-signed_tx = w3.eth.account.sign_transaction(tx_params, private_key=PRIVATE_KEY)
-tx_hash = w3.eth.send_raw_transaction(signed_tx.rawTransaction)
-
-print(f"Transaction successful! Hash: {w3.to_hex(tx_hash)}")
-
