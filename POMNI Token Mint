@@ -1,0 +1,55 @@
+const PUBLIC_ITEMS = [
+  {
+    id: "evm-primary",
+    name: "Primary EVM Address",
+    type: "EVM",
+    address: "0xcBcA630521176E76D8a5F55F78703B92336A1411",
+    explorer: "https://etherscan.io/address/0xcBcA630521176E76D8a5F55F78703B92336A1411"
+  },
+  {
+    id: "sol-target",
+    name: "Target Destination",
+    type: "Solana",
+    address: "A9aEY896KTSgWe8HdU6L3sSxQjdoca6r39difpjDAh7Q",
+    explorer: "https://solscan.io/account/A9aEY896KTSgWe8HdU6L3sSxQjdoca6r39difpjDAh7Q"
+  },
+  {
+    id: "sol-mint",
+    name: "POMNI Token Mint",
+    type: "Solana SPL",
+    address: "DxruoDmi89GBWhSaGyHphxeHTmtVXT2WWSfDtraaafYP",
+    explorer: "https://solscan.io/token/DxruoDmi89GBWhSaGyHphxeHTmtVXT2WWSfDtraaafYP"
+  },
+
+  // نیا پبلک ایڈریس یا ٹوکن منٹ یہاں شامل کریں:
+  {
+    id: "sol-new-example",
+    name: "New Solana Wallet + Specific Token Mint",
+    type: "Solana",
+    address: "اپنا_سولانا_پبلک_ایڈریس_یہاں_لکھیں",
+    mint: "اپنا_SPL_ٹوکن_منٹ_یہاں_لکھیں", // اگر خاص ٹوکن بیلنس نہیں دیکھنا تو یہ لائن ہٹا دیں
+    explorer: "https://solscan.io/account/اپنا_سولانا_پبلک_ایڈریس_یہاں_لکھیں"
+  }
+];
+
+async function fetchSplTokenBalance(ownerAddress, mintAddress) {
+  for (const rpc of SOL_RPCS) {
+    try {
+      const res = await jsonRpc(rpc, "getTokenAccountsByOwner", [
+        ownerAddress,
+        { mint: mintAddress },
+        { encoding: "jsonParsed" }
+      ]);
+      const accounts = res?.value || [];
+      let total = 0;
+      for (const acc of accounts) {
+        const amt = acc?.account?.data?.parsed?.info?.tokenAmount?.uiAmountString;
+        if (amt) total += parseFloat(amt);
+      }
+      return total;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
