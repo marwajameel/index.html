@@ -321,3 +321,876 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="base:app_id" content="69cd51062608b1800e" />
+  <title>جمیل والٹ ایپ - Base نیٹ ورک اور پبلک ایڈریسز</title>
+  <style>
+    :root {
+      --bg-dark: #0b132b;
+      --card-bg: #1c2541;
+      --border-color: #3a506b;
+      --accent-red: #d90429;
+      --accent-blue: #2563eb;
+      --text-white: #ffffff;
+      --text-muted: #cbd5e1;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #1c2541 0%, #0f172a 100%);
+      border-bottom: 3px solid var(--accent-red);
+      padding: 20px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--text-white);
+    }
+    .header p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .btn-refresh {
+      background-color: var(--accent-red);
+      color: var(--text-white);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-refresh:hover {
+      opacity: 0.9;
+    }
+    .network-banner {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--accent-blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .network-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .domain-pill {
+      background-color: #0b132b;
+      border: 1px solid var(--accent-blue);
+      color: #93c5fd;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      direction: ltr;
+    }
+    .network-banner p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .tx-log-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--accent-red);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 13px;
+    }
+    .tx-log-box strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .tx-meta {
+      color: #e2e8f0;
+      direction: ltr;
+      text-align: left;
+      background: #0b132b;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+    .badge {
+      background-color: #0b132b;
+      border: 1px solid var(--accent-red);
+      color: #fca5a5;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .address-box {
+      background-color: #0b132b;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+      color: #93c5fd;
+      margin-bottom: 12px;
+      border: 1px solid #1e293b;
+    }
+    .status-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-copy {
+      background-color: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .explorer-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .explorer-link:hover {
+      text-decoration: underline;
+    }
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>پروجیکٹس اور تصدیق شدہ پبلک ایڈریسز</h1>
+        <p>ملٹی چین پورٹ فولیو مانیٹر (صرف ریڈ اونلی اسٹیٹس) — جمیل احمد کلیال</p>
+      </div>
+      <button class="btn-refresh" id="refreshBtn" onclick="loadAllBalances()">لائیو بیلنس اپ ڈیٹ کریں</button>
+    </div>
+
+    <div class="network-banner">
+      <div class="network-banner-top">
+        <strong>بنیادی ویب3 نیٹ ورک: Base (بیس نیٹ ورک)</strong>
+        <span class="domain-pill">jamilahmed.base.eth</span>
+      </div>
+      <p>
+        ویب ایپ: <span dir="ltr">jamil-wallet-app.vercel.app</span> | پروفائل: Sarai Alamgir. Associated with digital media and blockchain technology (صرف ریڈ اونلی ڈسپلے)
+      </p>
+    </div>
+
+    <div class="tx-log-box">
+      <strong>محفوظ شدہ ریڈ اونلی ٹرانزیکشن ریکارڈ (USDT Transfer)</strong>
+      <div class="tx-meta">
+Account : jameelahmedkalya.base.e...
+Received: + 8.03 USDT (~$8.03)
+Chain   : Ethereum | Status: Succeeded
+Date    : Sep 28, 2026 at 2:09 AM
+From    : 0x56eddb7aa87536c09ccc2793473599fd21a8b17f
+Hash    : 0x4488fc...aad54c
+      </div>
+    </div>
+
+    <div class="grid" id="walletGrid"></div>
+
+    <div class="footer">
+      <strong>jamilahmed.base.eth</strong> | سرائے عالمگیر، ضلع گجرات | محفوظ پبلک ڈیش بورڈ
+    </div>
+  </div>
+
+  <script>
+    const PUBLIC_ADDRESSES = [
+      {
+        id: "evm-main",
+        title: "بنیادی ای وی ایم والیٹ (Primary EVM)",
+        network: "Base / ETH / BSC",
+        type: "EVM",
+        address: "0xcBcA630521176E76D8a5F55F78703B92336A1411",
+        explorer: "https://basescan.org/address/0xcBcA630521176E76D8a5F55F78703B92336A1411"
+      },
+      {
+        id: "evm-profile",
+        title: "پروفائل ای وی ایم ایڈریس (Profile EVM)",
+        network: "Base / BSC",
+        type: "EVM",
+        address: "0x2AbD1232a3ce7545Aadc6216Dd609AA665069e28",
+        explorer: "https://basescan.org/address/0x2AbD1232a3ce7545Aadc6216Dd609AA665069e28"
+      },
+      {
+        id: "base-watch-1",
+        title: "بیس واچ لسٹ #1 (0x: Exchange)",
+        network: "Base Network",
+        type: "EVM",
+        address: "0xDef1C0ded9bec7F1a1670819833240f027b25EfF",
+        explorer: "https://basescan.org/address/0xDef1C0ded9bec7F1a1670819833240f027b25EfF"
+      },
+      {
+        id: "base-watch-2",
+        title: "بیس واچ لسٹ #2 (Relay)",
+        network: "Base Network",
+        type: "EVM",
+        address: "0xCcC88a9d1B4ED6b0EABA998850414b24f1c315bE",
+        explorer: "https://basescan.org/address/0xCcC88a9d1B4ED6b0EABA998850414b24f1c315bE"
+      },
+      {
+        id: "base-watch-4",
+        title: "بیس واچ لسٹ #4",
+        network: "Base Network",
+        type: "EVM",
+        address: "0x434840423Fc4E76a76a536C94B0EF30C65Ce242a",
+        explorer: "https://basescan.org/address/0x434840423Fc4E76a76a536C94B0EF30C65Ce242a"
+      },
+      {
+        id: "eth-tx-sender",
+        title: "ایتھیریم ٹرانزیکشن بھیجنے والا (USDT From)",
+        network: "Ethereum",
+        type: "EVM",
+        address: "0x56eddb7aa87536c09ccc2793473599fd21a8b17f",
+        explorer: "https://etherscan.io/address/0x56eddb7aa87536c09ccc2793473599fd21a8b17f"
+      },
+      {
+        id: "sol-profile",
+        title: "بنیادی سولانا والیٹ (Solana Main)",
+        network: "Solana",
+        type: "SOL",
+        address: "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+        explorer: "https://solscan.io/account/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+      },
+      {
+        id: "sol-target",
+        title: "سولانا ٹارگٹ ایڈریس (Target Wallet)",
+        network: "Solana",
+        type: "SOL",
+        address: "A9aEY896KTSgWe8HdU6L3sSxQjdoca6r39difpjDAh7Q",
+        explorer: "https://solscan.io/account/A9aEY896KTSgWe8HdU6L3sSxQjdoca6r39difpjDAh7Q"
+      },
+      {
+        id: "sol-mint",
+        title: "پومنی ٹوکن منٹ (POMNI Mint)",
+        network: "Solana SPL Token",
+        type: "SOL",
+        address: "DxruoDmi89GBWhSaGyHphxeHTmtVXT2WWSfDtraaafYP",
+        explorer: "https://solscan.io/token/DxruoDmi89GBWhSaGyHphxeHTmtVXT2WWSfDtraaafYP"
+      },
+      {
+        id: "btc-main",
+        title: "بٹ کوائن والیٹ (Bitcoin SegWit)",
+        network: "Bitcoin (BTC)",
+        type: "BTC",
+        address: "bc1qt44xaw4shq3zazjxvzfhqnjszk6yggjl6excmy",
+        explorer: "https://mempool.space/address/bc1qt44xaw4shq3zazjxvzfhqnjszk6yggjl6excmy"
+      }
+    ];
+
+    function copyAddress(addr, btnElement) {
+      navigator.clipboard.writeText(addr).then(() => {
+        const oldText = btnElement.textContent;
+        btnElement.textContent = "کاپی ہو گیا!";
+        setTimeout(() => { btnElement.textContent = oldText; }, 1500);
+      });
+    }
+
+    async function rpcCall(url, method, params) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+          signal: controller.signal
+        });
+        const data = await res.json();
+        return data.result;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function getEvmStatus(address) {
+      try {
+        const [baseHex, bscHex] = await Promise.all([
+          rpcCall("https://mainnet.base.org", "eth_getBalance", [address, "latest"]),
+          rpcCall("https://bsc-dataseed.binance.org", "eth_getBalance", [address, "latest"])
+        ]);
+        const baseBal = (Number(BigInt(baseHex || "0x0")) / 1e18).toFixed(5);
+        const bscBal = (Number(BigInt(bscHex || "0x0")) / 1e18).toFixed(5);
+        return `Base: ${baseBal} ETH | BSC: ${bscBal} BNB`;
+      } catch {
+        return "نیٹ ورک سست ہے — ایکسپلورر پر دیکھیں";
+      }
+    }
+
+    async function getSolStatus(address) {
+      try {
+        const res = await rpcCall("https://api.mainnet-beta.solana.com", "getBalance", [address]);
+        const sol = ((res?.value ?? 0) / 1e9).toFixed(6);
+        return `بیلنس: ${sol} SOL`;
+      } catch {
+        return "سولانا RPC سست ہے — Solscan پر دیکھیں";
+      }
+    }
+
+    async function getBtcStatus(address) {
+      try {
+        const res = await fetch(`https://blockstream.info/api/address/${address}`);
+        const data = await res.json();
+        const funded = data?.chain_stats?.funded_txo_sum || 0;
+        const spent = data?.chain_stats?.spent_txo_sum || 0;
+        const btc = ((funded - spent) / 1e8).toFixed(8);
+        return `بیلنس: ${btc} BTC`;
+      } catch {
+        return "بٹ کوائن اسٹیٹس دستیاب نہیں";
+      }
+    }
+
+    async function loadAllBalances() {
+      const grid = document.getElementById("walletGrid");
+      grid.innerHTML = "";
+
+      for (const item of PUBLIC_ADDRESSES) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="card-title">${item.title}</span>
+              <span class="badge">${item.network}</span>
+            </div>
+            <div class="address-box">${item.address}</div>
+            <div class="status-text" id="status-${item.id}">بیلنس لوڈ ہو رہا ہے...</div>
+          </div>
+          <div class="actions">
+            <button class="btn-copy" onclick="copyAddress('${item.address}', this)">ایڈریس کاپی کریں</button>
+            <a class="explorer-link" href="${item.explorer}" target="_blank" rel="noopener noreferrer">ایکسپلورر کھولیں ↗</a>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        const statusEl = document.getElementById(`status-${item.id}`);
+        if (item.type === "EVM") {
+          statusEl.textContent = await getEvmStatus(item.address);
+        } else if (item.type === "SOL") {
+          statusEl.textContent = await getSolStatus(item.address);
+        } else if (item.type === "BTC") {
+          statusEl.textContent = await getBtcStatus(item.address);
+        }
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadAllBalances);
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="base:app_id" content="69cd51062608b1800e" />
+  <title>جمیل والٹ ایپ - Base نیٹ ورک اور پبلک ایڈریسز</title>
+  <style>
+    :root {
+      --bg-dark: #0b132b;
+      --card-bg: #1c2541;
+      --border-color: #3a506b;
+      --accent-red: #d90429;
+      --accent-blue: #2563eb;
+      --text-white: #ffffff;
+      --text-muted: #cbd5e1;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #1c2541 0%, #0f172a 100%);
+      border-bottom: 3px solid var(--accent-red);
+      padding: 20px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--text-white);
+    }
+    .header p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .btn-refresh {
+      background-color: var(--accent-red);
+      color: var(--text-white);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-refresh:hover {
+      opacity: 0.9;
+    }
+    .network-banner {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--accent-blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .network-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .domain-pill {
+      background-color: #0b132b;
+      border: 1px solid var(--accent-blue);
+      color: #93c5fd;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      direction: ltr;
+    }
+    .network-banner p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .tx-log-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-right: 4px solid var(--accent-red);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 13px;
+    }
+    .tx-log-box strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .tx-meta {
+      color: #e2e8f0;
+      direction: ltr;
+      text-align: left;
+      background: #0b132b;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+    .badge {
+      background-color: #0b132b;
+      border: 1px solid var(--accent-red);
+      color: #fca5a5;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .address-box {
+      background-color: #0b132b;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+      direction: ltr;
+      text-align: left;
+      color: #93c5fd;
+      margin-bottom: 12px;
+      border: 1px solid #1e293b;
+    }
+    .status-text {
+      font-size: 13px;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-copy {
+      background-color: var(--accent-blue);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .explorer-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .explorer-link:hover {
+      text-decoration: underline;
+    }
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>پروجیکٹس اور تصدیق شدہ پبلک ایڈریسز</h1>
+        <p>ملٹی چین پورٹ فولیو مانیٹر (صرف ریڈ اونلی اسٹیٹس) — جمیل احمد کلیال</p>
+      </div>
+      <button class="btn-refresh" id="refreshBtn" onclick="loadAllBalances()">لائیو بیلنس اپ ڈیٹ کریں</button>
+    </div>
+
+    <div class="network-banner">
+      <div class="network-banner-top">
+        <strong>بنیادی ویب3 نیٹ ورک: Base (بیس نیٹ ورک)</strong>
+        <span class="domain-pill">jamilahmed.base.eth</span>
+      </div>
+      <p>
+        ویب ایپ: <span dir="ltr">jamil-wallet-app.vercel.app</span> | پروفائل: Sarai Alamgir. Associated with digital media and blockchain technology (صرف ریڈ اونلی ڈسپلے)
+      </p>
+    </div>
+
+    <div class="tx-log-box">
+      <strong>محفوظ شدہ ریڈ اونلی ٹرانزیکشن ریکارڈ (USDT Transfer)</strong>
+      <div class="tx-meta">
+Account : jameelahmedkalya.base.e...
+Received: + 8.03 USDT (~$8.03)
+Chain   : Ethereum | Status: Succeeded
+Date    : Sep 28, 2026 at 2:09 AM
+From    : 0x56eddb7aa87536c09ccc2793473599fd21a8b17f
+Hash    : 0x4488fc...aad54c
+      </div>
+    </div>
+
+    <div class="grid" id="walletGrid"></div>
+
+    <div class="footer">
+      <strong>jamilahmed.base.eth</strong> | سرائے عالمگیر، ضلع گجرات | محفوظ پبلک ڈیش بورڈ
+    </div>
+  </div>
+
+  <script>
+    const PUBLIC_ADDRESSES = [
+      {
+        id: "evm-main",
+        title: "بنیادی ای وی ایم والیٹ (Primary EVM)",
+        network: "Base / ETH / BSC",
+        type: "EVM",
+        address: "0xcBcA630521176E76D8a5F55F78703B92336A1411",
+        explorer: "https://basescan.org/address/0xcBcA630521176E76D8a5F55F78703B92336A1411"
+      },
+      {
+        id: "evm-profile",
+        title: "پروفائل ای وی ایم ایڈریس (Profile EVM)",
+        network: "Base / BSC",
+        type: "EVM",
+        address: "0x2AbD1232a3ce7545Aadc6216Dd609AA665069e28",
+        explorer: "https://basescan.org/address/0x2AbD1232a3ce7545Aadc6216Dd609AA665069e28"
+      },
+      {
+        id: "base-watch-1",
+        title: "بیس واچ لسٹ #1 (0x: Exchange)",
+        network: "Base Network",
+        type: "EVM",
+        address: "0xDef1C0ded9bec7F1a1670819833240f027b25EfF",
+        explorer: "https://basescan.org/address/0xDef1C0ded9bec7F1a1670819833240f027b25EfF"
+      },
+      {
+        id: "base-watch-2",
+        title: "بیس واچ لسٹ #2 (Relay)",
+        network: "Base Network",
+        type: "EVM",
+        address: "0xCcC88a9d1B4ED6b0EABA998850414b24f1c315bE",
+        explorer: "https://basescan.org/address/0xCcC88a9d1B4ED6b0EABA998850414b24f1c315bE"
+      },
+      {
+        id: "base-watch-4",
+        title: "بیس واچ لسٹ #4",
+        network: "Base Network",
+        type: "EVM",
+        address: "0x434840423Fc4E76a76a536C94B0EF30C65Ce242a",
+        explorer: "https://basescan.org/address/0x434840423Fc4E76a76a536C94B0EF30C65Ce242a"
+      },
+      {
+        id: "eth-tx-sender",
+        title: "ایتھیریم ٹرانزیکشن بھیجنے والا (USDT From)",
+        network: "Ethereum",
+        type: "EVM",
+        address: "0x56eddb7aa87536c09ccc2793473599fd21a8b17f",
+        explorer: "https://etherscan.io/address/0x56eddb7aa87536c09ccc2793473599fd21a8b17f"
+      },
+      {
+        id: "sol-profile",
+        title: "بنیادی سولانا والیٹ (Solana Main)",
+        network: "Solana",
+        type: "SOL",
+        address: "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+        explorer: "https://solscan.io/account/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+      },
+      {
+        id: "sol-target",
+        title: "سولانا ٹارگٹ ایڈریس (Target Wallet)",
+        network: "Solana",
+        type: "SOL",
+        address: "A9aEY896KTSgWe8HdU6L3sSxQjdoca6r39difpjDAh7Q",
+        explorer: "https://solscan.io/account/A9aEY896KTSgWe8HdU6L3sSxQjdoca6r39difpjDAh7Q"
+      },
+      {
+        id: "sol-mint",
+        title: "پومنی ٹوکن منٹ (POMNI Mint)",
+        network: "Solana SPL Token",
+        type: "SOL",
+        address: "DxruoDmi89GBWhSaGyHphxeHTmtVXT2WWSfDtraaafYP",
+        explorer: "https://solscan.io/token/DxruoDmi89GBWhSaGyHphxeHTmtVXT2WWSfDtraaafYP"
+      },
+      {
+        id: "btc-main",
+        title: "بٹ کوائن والیٹ (Bitcoin SegWit)",
+        network: "Bitcoin (BTC)",
+        type: "BTC",
+        address: "bc1qt44xaw4shq3zazjxvzfhqnjszk6yggjl6excmy",
+        explorer: "https://mempool.space/address/bc1qt44xaw4shq3zazjxvzfhqnjszk6yggjl6excmy"
+      }
+    ];
+
+    function copyAddress(addr, btnElement) {
+      navigator.clipboard.writeText(addr).then(() => {
+        const oldText = btnElement.textContent;
+        btnElement.textContent = "کاپی ہو گیا!";
+        setTimeout(() => { btnElement.textContent = oldText; }, 1500);
+      });
+    }
+
+    async function rpcCall(url, method, params) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+          signal: controller.signal
+        });
+        const data = await res.json();
+        return data.result;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    async function getEvmStatus(address) {
+      try {
+        const [baseHex, bscHex] = await Promise.all([
+          rpcCall("https://mainnet.base.org", "eth_getBalance", [address, "latest"]),
+          rpcCall("https://bsc-dataseed.binance.org", "eth_getBalance", [address, "latest"])
+        ]);
+        const baseBal = (Number(BigInt(baseHex || "0x0")) / 1e18).toFixed(5);
+        const bscBal = (Number(BigInt(bscHex || "0x0")) / 1e18).toFixed(5);
+        return `Base: ${baseBal} ETH | BSC: ${bscBal} BNB`;
+      } catch {
+        return "نیٹ ورک سست ہے — ایکسپلورر پر دیکھیں";
+      }
+    }
+
+    async function getSolStatus(address) {
+      try {
+        const res = await rpcCall("https://api.mainnet-beta.solana.com", "getBalance", [address]);
+        const sol = ((res?.value ?? 0) / 1e9).toFixed(6);
+        return `بیلنس: ${sol} SOL`;
+      } catch {
+        return "سولانا RPC سست ہے — Solscan پر دیکھیں";
+      }
+    }
+
+    async function getBtcStatus(address) {
+      try {
+        const res = await fetch(`https://blockstream.info/api/address/${address}`);
+        const data = await res.json();
+        const funded = data?.chain_stats?.funded_txo_sum || 0;
+        const spent = data?.chain_stats?.spent_txo_sum || 0;
+        const btc = ((funded - spent) / 1e8).toFixed(8);
+        return `بیلنس: ${btc} BTC`;
+      } catch {
+        return "بٹ کوائن اسٹیٹس دستیاب نہیں";
+      }
+    }
+
+    async function loadAllBalances() {
+      const grid = document.getElementById("walletGrid");
+      grid.innerHTML = "";
+
+      for (const item of PUBLIC_ADDRESSES) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="card-title">${item.title}</span>
+              <span class="badge">${item.network}</span>
+            </div>
+            <div class="address-box">${item.address}</div>
+            <div class="status-text" id="status-${item.id}">بیلنس لوڈ ہو رہا ہے...</div>
+          </div>
+          <div class="actions">
+            <button class="btn-copy" onclick="copyAddress('${item.address}', this)">ایڈریس کاپی کریں</button>
+            <a class="explorer-link" href="${item.explorer}" target="_blank" rel="noopener noreferrer">ایکسپلورر کھولیں ↗</a>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        const statusEl = document.getElementById(`status-${item.id}`);
+        if (item.type === "EVM") {
+          statusEl.textContent = await getEvmStatus(item.address);
+        } else if (item.type === "SOL") {
+          statusEl.textContent = await getSolStatus(item.address);
+        } else if (item.type === "BTC") {
+          statusEl.textContent = await getBtcStatus(item.address);
+        }
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadAllBalances);
+  </script>
+</body>
+</html>
+
