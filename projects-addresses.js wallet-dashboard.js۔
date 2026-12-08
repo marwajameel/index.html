@@ -1,0 +1,124 @@
+import { ethers } from "ethers";
+
+// ---------------------------------------------------------------------------
+// 1. مقام اور تصدیق شدہ پبلک ایڈریسز (Public Profile & Addresses)
+// ---------------------------------------------------------------------------
+export const DISTRICT_INFO = {
+  district: "Gujrat, Pakistan",
+  bureauChief: "Jamil Ahmad Kalyal",
+  officialAddress: "Nizamabad, Kalyal House 182, Sarai Alamgir, Gujrat"
+};
+
+export const USER_SOLANA_ADDRESS = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+export const USER_EVM_ADDRESS = "0x2AbD1232a3ce7545Aadc6216Dd609AA665069e28";
+export const USER_BTC_ADDRESS = "bc1qt44xaw4shq3zazjxvzfhqnjszk6yggjl6excmy";
+export const SOLANA_RPC_ENDPOINT = "https://api.mainnet-beta.solana.com";
+export const BSC_RPC_URL = "https://bsc-dataseed.binance.org/";
+
+export const USER_WALLETS = {
+  evm: USER_EVM_ADDRESS,
+  solana: USER_SOLANA_ADDRESS,
+  bitcoin: USER_BTC_ADDRESS
+};
+
+// ---------------------------------------------------------------------------
+// 2. لائیو سولانا اور بی ایس سی ریڈ اونلی بیلنس فیچرز
+// ---------------------------------------------------------------------------
+export async function fetchSolanaBalance(address = USER_SOLANA_ADDRESS) {
+  try {
+    const response = await fetch(SOLANA_RPC_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "getBalance",
+        params: [address]
+      })
+    });
+
+    const data = await response.json();
+    if (data.result && typeof data.result.value === "number") {
+      const solBalance = data.result.value / 1e9;
+      const balanceEl = document.getElementById("wallet-balance");
+      if (balanceEl) {
+        balanceEl.textContent = `${solBalance.toLocaleString()} SOL`;
+      }
+      return solBalance;
+    }
+    return 0;
+  } catch (error) {
+    console.error("سولانا بیلنس سنک کرنے میں خرابی:", error);
+    return null;
+  }
+}
+
+export async function fetchBscPublicBalance(address = USER_EVM_ADDRESS) {
+  try {
+    const provider = new ethers.JsonRpcProvider(BSC_RPC_URL);
+    const balanceWei = await provider.getBalance(address);
+    return ethers.formatEther(balanceWei);
+  } catch (error) {
+    console.error("بی ایس سی بیلنس حاصل کرنے میں خرابی:", error);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3. اردو لوکلائزیشن اور ایڈریس بائنڈنگ
+// ---------------------------------------------------------------------------
+export const urduLocalization = {
+  Networth: "کل مالیت (نیٹ ورتھ)",
+  Portfolio: "پورٹ فولیو",
+  Transactions: "ٹرانزیکشنز",
+  Info: "معلومات",
+  Assets: "اثاثے",
+  Solana: "سولانا",
+  Connected: "مربوط / کنیکٹڈ",
+  Send: "بھیجیں",
+  Receive: "وصول کریں",
+  Balance: "بیلنس"
+};
+
+export function applyUrduTranslationAndAddress() {
+  document.querySelectorAll("button, span, label, h1, h2, h3, h4, p, a").forEach((el) => {
+    if (el.children.length === 0) {
+      const text = el.textContent.trim();
+      if (urduLocalization[text]) {
+        el.textContent = urduLocalization[text];
+      }
+    }
+  });
+
+  document.querySelectorAll("[data-wallet-chain]").forEach((el) => {
+    const chain = el.getAttribute("data-wallet-chain");
+    if (USER_WALLETS[chain]) {
+      el.textContent = USER_WALLETS[chain];
+    }
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("DOMContentLoaded", () => {
+    applyUrduTranslationAndAddress();
+    fetchSolanaBalance();
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 4. فینٹم والیٹ کنیکٹ ہیلپر
+// ---------------------------------------------------------------------------
+export async function connectPhantomWallet() {
+  try {
+    if (!window.solana || !window.solana.isPhantom) {
+      alert("براہ کرم پہلے فینٹم (Phantom) والیٹ کنیکٹ کریں۔");
+      return null;
+    }
+    const resp = await window.solana.connect();
+    return resp?.publicKey?.toString() || null;
+  } catch (error) {
+    console.error("فینٹم کنیکشن ایرر:", error);
+    alert("والیٹ کنیکٹ نہیں ہو سکا۔");
+    return null;
+  }
+}
