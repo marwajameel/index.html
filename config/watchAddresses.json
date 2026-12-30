@@ -1,0 +1,32 @@
+{
+  "watchAddresses": [
+    {
+      "chain": "solana",
+      "address": "8PMudDuiSbsfVc27BcqmQoTHNnaJ7BrB8DcWo5Tj5XmR",
+      "label": "Solana Dev / Trading",
+      "role": "active",
+      "notes": "Low SOL balance; top up before MJ04 launch/dev-buy"
+    },
+    {
+      "chain": "solana",
+      "address": "9ujAEDhbzA7DSEiABC8bKD6qtemMmD8bQ7fp6GyuQAeQ",
+      "label": "Turtle Bound SOL",
+      "role": "watch",
+      "notes": "Historical InvalidArgument errors; exclude from active trading"
+    },
+    {
+      "chain": "evm",
+      "address": "0xcBcA630521176E76D8a5F55F78703B92336A1411",
+      "label": "Primary EVM",
+      "role": "active",
+      "notes": "Active EVM tracking"
+    },
+    {
+      "chain": "evm",
+      "address": "0xf6050db51e9f433f2bb7e35dc1f85569cd782de2",
+      "label": "Turtle EOA (OxF6-Su)",
+      "role": "watch",
+      "notes": "EOA; checked EVK vaults at 0; track withdrawals separately"
+    }
+  ]
+}
