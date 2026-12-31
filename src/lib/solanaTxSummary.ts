@@ -34,8 +34,10 @@ export interface SolanaTransferItem {
   kind: "sol" | "spl" | "unwrapLamports";
   from?: string;
   to?: string;
+  mint?: string;
   amountRaw?: string;
   amountSol?: number;
+  amountFormatted?: string;
 }
 
 export interface SolanaTxSummary {
@@ -55,7 +57,19 @@ export interface SolanaTxSummary {
 
 const LAMPORTS_PER_SOL = 1_000_000_000;
 
-export function summarizeSolanaTx(payload: SolanaTxResponse): SolanaTxSummary {
+export function formatRawUnits(raw: string, decimals: number): string {
+  const clean = raw.replace(/[^0-9]/g, "") || "0";
+  if (decimals <= 0) return clean;
+  const padded = clean.padStart(decimals + 1, "0");
+  const whole = padded.slice(0, -decimals);
+  const frac = padded.slice(-decimals).replace(/0+$/, "");
+  return frac ? `${whole}.${frac}` : whole;
+}
+
+export function summarizeSolanaTx(
+  payload: SolanaTxResponse,
+  mintDecimals: Record<string, number> = {}
+): SolanaTxSummary {
   const tx = payload.transaction;
   const msg = tx?.message;
   const meta = payload.meta;
@@ -74,96 +88,19 @@ export function summarizeSolanaTx(payload: SolanaTxResponse): SolanaTxSummary {
         to: typeof info.destination === "string" ? info.destination : undefined,
         amountRaw: String(lamports),
         amountSol: lamports / LAMPORTS_PER_SOL,
+        amountFormatted: `${lamports / LAMPORTS_PER_SOL} SOL`,
       });
     } else if (ix.program === "spl-token" && type === "transfer") {
-      transfers.push({
-        kind: "spl",
-        from: typeof info.source === "string" ? info
-git add src/lib/solanaTxSummary.ts && git commit -m "Add Solana transaction summary helper" && git push
-mkdir -p src/lib && cat << 'EOF' > src/lib/solanaTxSummary.ts
-export interface SolanaAccountKey {
-  pubkey: string;
-  writable?: boolean;
-  signer?: boolean;
-}
-
-export interface SolanaParsedInstruction {
-  program?: string;
-  programId: string;
-  parsed?: {
-    type?: string;
-    info?: Record<string, unknown>;
-  };
-}
-
-export interface SolanaTxResponse {
-  transaction?: {
-    signatures?: string[];
-    message?: {
-      accountKeys?: SolanaAccountKey[];
-      recentBlockhash?: string;
-      instructions?: SolanaParsedInstruction[];
-    };
-  };
-  meta?: {
-    err?: unknown;
-    fee?: number;
-    preBalances?: number[];
-    postBalances?: number[];
-  };
-}
-
-export interface SolanaTransferItem {
-  kind: "sol" | "spl" | "unwrapLamports";
-  from?: string;
-  to?: string;
-  amountRaw?: string;
-  amountSol?: number;
-}
-
-export interface SolanaTxSummary {
-  signature: string;
-  status: "ok" | "error";
-  feeLamports: number;
-  feeSol: number;
-  signer?: string;
-  recentBlockhash?: string;
-  transfers: SolanaTransferItem[];
-  balanceDeltas: Array<{
-    pubkey: string;
-    deltaLamports: number;
-    deltaSol: number;
-  }>;
-}
-
-const LAMPORTS_PER_SOL = 1_000_000_000;
-
-export function summarizeSolanaTx(payload: SolanaTxResponse): SolanaTxSummary {
-  const tx = payload.transaction;
-  const msg = tx?.message;
-  const meta = payload.meta;
-  const keys = msg?.accountKeys ?? [];
-
-  const transfers: SolanaTransferItem[] = [];
-  for (const ix of msg?.instructions ?? []) {
-    const type = ix.parsed?.type;
-    const info = ix.parsed?.info ?? {};
-
-    if (ix.program === "system" && type === "transfer") {
-      const lamports = Number(info.lamports ?? 0);
-      transfers.push({
-        kind: "sol",
-        from: typeof info.source === "string" ? info.source : undefined,
-        to: typeof info.destination === "string" ? info.destination : undefined,
-        amountRaw: String(lamports),
-        amountSol: lamports / LAMPORTS_PER_SOL,
-      });
-    } else if (ix.program === "spl-token" && type === "transfer") {
+      const raw = info.amount != null ? String(info.amount) : undefined;
+      const mint = typeof info.mint === "string" ? info.mint : undefined;
+      const dec = mint && mintDecimals[mint] != null ? mintDecimals[mint] : undefined;
       transfers.push({
         kind: "spl",
         from: typeof info.source === "string" ? info.source : undefined,
         to: typeof info.destination === "string" ? info.destination : undefined,
-        amountRaw: info.amount != null ? String(info.amount) : undefined,
+        mint,
+        amountRaw: raw,
+        amountFormatted: raw != null && dec != null ? formatRawUnits(raw, dec) : undefined,
       });
     } else if (ix.program === "spl-token" && type === "unwrapLamports") {
       transfers.push({
