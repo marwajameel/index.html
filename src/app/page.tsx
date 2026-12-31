@@ -7,7 +7,7 @@ import StablecoinTrackerTable from "@/components/StablecoinTrackerTable";
 import SolanaTxSummaryCard from "@/components/SolanaTxSummaryCard";
 
 const STORAGE_KEY = "jamil_wallet_accounts_v1";
-const DEFAULT_WALLET = "YOUR_ACTUAL_EVM_ADDRESS" as Address;
+const DEFAULT_WALLET = "0xcBcA630521176E76D8a5F55F78703B92336A1411" as Address;
 
 export default function HomePage() {
   const [accounts, setAccounts] = useState<Address[]>([DEFAULT_WALLET]);
